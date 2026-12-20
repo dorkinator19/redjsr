@@ -17,19 +17,40 @@
 
   /* The whole site: a box pinned to the top-left, half the screen wide, full height */
   .page {
+    --u: calc(50vw / 1786);   /* one pixel of the sliced header, scaled to the page */
     width: 50vw; height: 100vh; height: 100dvh;
     display: flex; flex-direction: column;
     font-size: 1.25vw;
     line-height: 1.3;
   }
 
-  /* ---- Header: logo piece + six sliced buttons (widths are % of the 1958px original) ---- */
+  /* ---- Header: logo piece + six sliced buttons (widths are % of the 1786px original) ---- */
   .head { flex: none; position: relative; z-index: 0; display: flex; align-items: flex-end; font-size: 0; line-height: 0; }
-  .head .headtop { position: absolute; z-index: -1; left: 16.50%; top: 0; width: 83.50%; height: auto; }
-  .head img { display: block; height: auto; flex: none; }
+  .headtopwrap { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; overflow: hidden; }
+  .headtopwrap img { display: block; margin-left: 18.0851%; width: 91.5454%; max-width: none; height: auto; }
+  .head > img { display: block; height: auto; flex: none; }
   .head a { display: block; flex: none; line-height: 0; }
+  .head a img { display: block; height: auto; }
   .head a img:hover { filter: brightness(0.85); }
   .head a:active img { filter: brightness(0.7); }
+
+  /* ---- More button (hangs under merch) + dropdown ---- */
+  .more { position: absolute; top: 100%; right: 0; width: 13.1019%; z-index: 5; }
+  .head .mi {
+    position: relative; display: block; box-sizing: border-box;
+    height: calc(133 * var(--u));
+    padding: 0 calc(14 * var(--u)) 0 calc(17 * var(--u));
+    background: url(morebg.png) 0 0 / 100% 100%;
+    color: #fff; text-decoration: none; white-space: nowrap; cursor: pointer;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 300;
+    font-size: calc(78 * var(--u)); line-height: calc(129 * var(--u));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .head .mi::before { content: ""; position: absolute; left: 0; top: calc(23 * var(--u)); width: calc(6 * var(--u)); height: calc(87 * var(--u)); background: #fff; }
+  .head .mi:hover { filter: brightness(0.85); }
+  .head .mi:active { filter: brightness(0.7); }
+  .menu { position: absolute; top: 100%; right: 0; min-width: 100%; width: max-content; display: none; }
+  .more.open .menu { display: block; }
 
   /* ---- Middle: big countdown ---- */
   .main { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
@@ -53,14 +74,23 @@
 <div class="page">
 
   <div class="head">
-    <img class="headtop" src="headertop.png" alt="">
-    <img src="headerlogo.png" alt="redJSR" style="width:16.50%">
-    <a href="index.html" style="width:11.49%"><img src="homebtn.png" alt="home" style="width:100%"></a>
-    <img src="gamesbtn.png" alt="games" style="width:13.28%">
-    <img src="comicsbtn.png" alt="comics" style="width:13.64%">
-    <a href="https://redjsr.github.io/redjsrwiki/" target="_blank" rel="noopener" style="width:7.81%"><img src="wikibtn.png" alt="wiki" style="width:100%"></a>
-    <img src="cartoonsbtn.png" alt="cartoons" style="width:16.55%">
-    <img src="merchbtn.png" alt="merch" style="width:20.74%">
+    <div class="headtopwrap"><img src="headertop.png" alt=""></div>
+    <img src="headerlogo.png" alt="redJSR" style="width:18.0851%">
+    <a href="index.html" style="width:12.5980%"><img src="homebtn.png" alt="home" style="width:100%"></a>
+    <img src="gamesbtn.png" alt="games" style="width:14.5577%">
+    <img src="comicsbtn.png" alt="comics" style="width:14.9496%">
+    <a href="https://redjsr.github.io/redjsrwiki/" target="_blank" rel="noopener" style="width:8.5666%"><img src="wikibtn.png" alt="wiki" style="width:100%"></a>
+    <img src="cartoonsbtn.png" alt="cartoons" style="width:18.1411%">
+    <img src="merchbtn2.png" alt="merch" style="width:13.1019%">
+
+    <!-- More: sits right under merch; click to open -->
+    <div class="more" id="more">
+      <div class="mi" id="moreBtn" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">more</div>
+      <div class="menu">
+        <a class="mi" href="https://dorkinator19.github.io/toonjsr/">toonJSR</a>
+        <a class="mi" href="#" onclick="return false;">TIVGOJ</a>
+      </div>
+    </div>
   </div>
 
   <div class="main">
@@ -93,7 +123,7 @@
     </div>
 
     <div class="flash">
-      <p>Hey you! After you’re done browsing, why not install the Flash Player!</p>
+      <p>Hey you! After you’re done browsing, why not install the Flash Player! Bring interactivity to life with a few clicks! (Thank you, Adobe!)</p>
       <a href="https://get.adobe.com/flashplayer" target="_blank" rel="noopener"><img src="animflashbadge.gif" alt="Get Adobe Flash Player"></a>
     </div>
   </div>
@@ -103,6 +133,15 @@
 <script>
   document.getElementById("copyright").innerHTML =
     "&copy; 2023&ndash;" + new Date().getFullYear() + " The redJSR Character System, Inc.<br>All rights reserved.";
+
+  // More menu: tap "more" to open/close, tap anywhere else to close
+  (function () {
+    var more = document.getElementById("more"), btn = document.getElementById("moreBtn");
+    function set(open) { more.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); set(!more.classList.contains("open")); });
+    btn.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); set(!more.classList.contains("open")); } });
+    document.addEventListener("click", function () { set(false); });
+  })();
 
   // Countdown to January 3, 2027 (midnight, visitor's local time)
   (function () {
